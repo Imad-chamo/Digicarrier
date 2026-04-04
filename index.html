@@ -11,7 +11,7 @@
         href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         *,
         *::before,
@@ -358,10 +358,6 @@
             display: none;
             border: none;
             background: transparent;
-        }
-
-        .mobile-header {
-            display: none;
         }
 
         .page {
@@ -1907,10 +1903,6 @@
                 grid-template-columns: 1fr;
             }
 
-            .charts-grid {
-                grid-template-columns: 1fr !important;
-            }
-
             .page-header {
                 flex-direction: column;
                 gap: 16px;
@@ -1969,6 +1961,170 @@
         ::-webkit-scrollbar-thumb:hover {
             background: var(--accent-green);
         }
+
+        /* ── Recherche Auto ── */
+        .auto-search-bar {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto auto;
+            gap: 12px;
+            margin-bottom: 28px;
+            align-items: end;
+        }
+
+        @media (max-width: 768px) {
+            .auto-search-bar { grid-template-columns: 1fr 1fr; }
+        }
+
+        .auto-search-bar .form-group { margin: 0; }
+
+        .auto-results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .auto-job-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            transition: all 0.25s ease;
+            position: relative;
+        }
+
+        .auto-job-card:hover {
+            border-color: var(--accent-green);
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .auto-job-card.saved {
+            border-color: var(--accent-green);
+            background: rgba(0, 255, 135, 0.03);
+        }
+
+        .auto-job-source {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            background: var(--accent-green-subtle);
+            color: var(--accent-green);
+            width: fit-content;
+        }
+
+        .auto-job-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            line-height: 1.3;
+        }
+
+        .auto-job-company {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .auto-job-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .auto-job-meta span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .auto-job-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.6;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .auto-job-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .auto-stats-bar {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .auto-stat-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            padding: 8px 18px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .auto-stat-pill strong {
+            color: var(--accent-green);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .auto-spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--accent-green-subtle);
+            border-top-color: var(--accent-green);
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .auto-empty {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+
+        .auto-empty i {
+            font-size: 48px;
+            margin-bottom: 16px;
+            display: block;
+            opacity: 0.3;
+        }
+
+        .auto-filter-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
     </style>
 </head>
 
@@ -1976,12 +2132,9 @@
     <div class="app-container">
         <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
 
-        <div class="mobile-header">
-            <button class="mobile-menu-btn" onclick="toggleSidebar()">
-                <i class="fas fa-bars"></i>
-            </button>
-            <img src="1.png" alt="DigiCarrier" style="height: 32px; border-radius: 8px;">
-        </div>
+        <button class="mobile-menu-btn" onclick="toggleSidebar()">
+            <i class="fas fa-bars"></i>
+        </button>
 
         <aside class="sidebar" id="sidebar">
             <div class="sidebar-header">
@@ -2044,6 +2197,10 @@
                         <i class="fas fa-chart-line"></i>
                         <span>Analytique</span>
                     </button>
+                    <button class="nav-item" data-page="auto" onclick="showPage('auto')">
+                        <i class="fas fa-robot"></i>
+                        <span>Recherche Auto</span>
+                    </button>
                 </div>
                 <div class="nav-section" style="margin-top: auto;">
                     <button class="nav-item" data-page="settings" onclick="showPage('settings')">
@@ -2062,6 +2219,10 @@
                     <span class="stat-label">Entretiens</span>
                     <span class="stat-value" id="sidebar-entretiens">0</span>
                 </div>
+                <div id="sync-indicator" style="display:none; margin-top:10px; font-size:11px; display:flex; align-items:center; gap:6px; color:var(--text-muted);">
+                    <span id="sync-dot" style="width:7px;height:7px;border-radius:50%;background:var(--text-muted);flex-shrink:0;"></span>
+                    <span id="sync-label">Non connecté</span>
+                </div>
             </div>
         </aside>
 
@@ -2073,8 +2234,8 @@
                         <h1 class="page-title">Dashboard</h1>
                         <p class="page-subtitle">Vue d'ensemble de vos candidatures</p>
                     </div>
-                    <button class="btn btn-secondary" onclick="generateWeeklyReport()">
-                        <i class="fas fa-envelope"></i> Résumé hebdo
+                    <button class="btn btn-primary" onclick="showPage('auto')">
+                        <i class="fas fa-robot"></i> Chercher un emploi
                     </button>
                 </div>
 
@@ -2115,22 +2276,6 @@
                         <div class="stat-card-value" id="stat-docs">0</div>
                         <div class="stat-card-label">Documents</div>
                     </div>
-                </div>
-
-                <div class="charts-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-top: 24px;">
-                    <div class="chart-card" style="background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 24px;">
-                        <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 20px;">Statut des candidatures</h3>
-                        <canvas id="dashboard-status-chart" style="max-height: 200px;"></canvas>
-                    </div>
-                    <div class="chart-card" style="background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 24px;">
-                        <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 20px;">Candidatures par pays</h3>
-                        <canvas id="dashboard-country-chart" style="max-height: 200px;"></canvas>
-                    </div>
-                </div>
-
-                <div style="margin-top: 24px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 24px;">
-                    <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 20px;">Évolution des candidatures (30 derniers jours)</h3>
-                    <canvas id="dashboard-timeline-chart" style="max-height: 180px;"></canvas>
                 </div>
 
                 <div class="status-breakdown">
@@ -2188,17 +2333,9 @@
                         <h1 class="page-title">CVs</h1>
                         <p class="page-subtitle">Gérez vos CVs France et Allemagne</p>
                     </div>
-                    <div style="display: flex; gap: 10px;">
-                        <button class="btn btn-secondary" onclick="exportToCSV('cvs')">
-                            <i class="fas fa-file-csv"></i> CSV
-                        </button>
-                        <button class="btn btn-secondary" onclick="exportToPDF('cvs')">
-                            <i class="fas fa-file-pdf"></i> PDF
-                        </button>
-                        <button class="btn btn-primary" onclick="openModal('cv-modal')">
-                            <i class="fas fa-plus"></i> Ajouter un CV
-                        </button>
-                    </div>
+                    <button class="btn btn-primary" onclick="openModal('cv-modal')">
+                        <i class="fas fa-plus"></i> Ajouter un CV
+                    </button>
                 </div>
 
                 <div class="cards-grid" id="cvs-grid">
@@ -2212,17 +2349,9 @@
                         <h1 class="page-title">Entreprises</h1>
                         <p class="page-subtitle">Base de données des entreprises à contacter</p>
                     </div>
-                    <div style="display: flex; gap: 10px;">
-                        <button class="btn btn-secondary" onclick="exportToCSV('companies')">
-                            <i class="fas fa-file-csv"></i> CSV
-                        </button>
-                        <button class="btn btn-secondary" onclick="exportToPDF('companies')">
-                            <i class="fas fa-file-pdf"></i> PDF
-                        </button>
-                        <button class="btn btn-primary" onclick="openModal('company-modal')">
-                            <i class="fas fa-plus"></i> Ajouter une entreprise
-                        </button>
-                    </div>
+                    <button class="btn btn-primary" onclick="openModal('company-modal')">
+                        <i class="fas fa-plus"></i> Ajouter une entreprise
+                    </button>
                 </div>
 
                 <div class="table-container">
@@ -2266,17 +2395,9 @@
                         <h1 class="page-title">Contacts</h1>
                         <p class="page-subtitle">Carnet de contacts professionnels</p>
                     </div>
-                    <div style="display: flex; gap: 10px;">
-                        <button class="btn btn-secondary" onclick="exportToCSV('contacts')">
-                            <i class="fas fa-file-csv"></i> CSV
-                        </button>
-                        <button class="btn btn-secondary" onclick="exportToPDF('contacts')">
-                            <i class="fas fa-file-pdf"></i> PDF
-                        </button>
-                        <button class="btn btn-primary" onclick="openModal('contact-modal')">
-                            <i class="fas fa-plus"></i> Ajouter un contact
-                        </button>
-                    </div>
+                    <button class="btn btn-primary" onclick="openModal('contact-modal')">
+                        <i class="fas fa-plus"></i> Ajouter un contact
+                    </button>
                 </div>
 
                 <div class="table-container">
@@ -2392,47 +2513,91 @@
                         <h1 class="page-title">Offres d'emploi</h1>
                         <p class="page-subtitle">Suivez les offres qui vous intéressent</p>
                     </div>
-                    <button class="btn btn-primary" onclick="openModal('job-modal')">
-                        <i class="fas fa-plus"></i> Ajouter une offre
-                    </button>
-                </div>
-
-                <div style="background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 24px; margin-bottom: 24px;">
-                    <h3 style="margin-bottom: 16px; font-size: 16px;"><i class="fas fa-search" style="margin-right: 8px;"></i>Recherche d'offres (API)</h3>
-                    <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px;">
-                        <input type="text" id="api-job-search" placeholder="Métier,关键词,Stelle..." style="flex: 1; min-width: 200px; padding: 12px 16px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 10px; color: var(--text-primary);">
-                        <select id="api-job-country" style="padding: 12px 16px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 10px; color: var(--text-primary);">
-                            <option value="">Tous les pays</option>
-                            <option value="france">France</option>
-                            <option value="allemagne">Allemagne</option>
-                        </select>
-                        <select id="api-job-source" style="padding: 12px 16px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 10px; color: var(--text-primary);">
-                            <option value="all">Toutes plateformes</option>
-                            <option value="linkedin">LinkedIn</option>
-                            <option value="indeed">Indeed</option>
-                            <option value="stepstone">StepStone</option>
-                            <option value="jobfeed">Jobfeed</option>
-                        </select>
-                        <button class="btn btn-primary" onclick="searchJobsAPI()">
-                            <i class="fas fa-search"></i> Rechercher
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <button class="btn btn-primary" onclick="openModal('job-modal')">
+                            <i class="fas fa-plus"></i> Ajouter manuellement
+                        </button>
+                        <button class="btn btn-primary" id="scrape-btn" onclick="openScrapePanel()" style="background: linear-gradient(135deg,#7C3AED,#A78BFA); box-shadow: 0 4px 20px rgba(124,58,237,0.3);">
+                            <i class="fas fa-robot"></i> Scraper les offres
                         </button>
                     </div>
-                    <div id="api-results" style="display: none;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-                            <span id="api-results-count" style="color: var(--text-muted);">0 résultat(s)</span>
-                            <div style="display: flex; gap: 8px;">
-                                <button class="btn btn-sm btn-secondary" onclick="exportAPIResults()"><i class="fas fa-download"></i> Exporter</button>
+                </div>
+
+                <!-- Panneau scraper intégré -->
+                <div id="scrape-panel" style="display:none; background:var(--bg-surface); border:1px solid rgba(124,58,237,0.3); border-radius:var(--radius-xl); padding:24px; margin-bottom:28px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+                        <h3 style="font-family:'Space Grotesk',sans-serif; font-size:17px; font-weight:600; display:flex; align-items:center; gap:10px;">
+                            <span style="width:34px;height:34px;background:rgba(124,58,237,0.15);border-radius:9px;display:flex;align-items:center;justify-content:center;color:#A78BFA;">
+                                <i class="fas fa-robot"></i>
+                            </span>
+                            Recherche automatique — Adzuna API
+                        </h3>
+                        <button onclick="closeScrapePanel()" style="background:none;border:none;color:var(--text-muted);font-size:18px;cursor:pointer;">✕</button>
+                    </div>
+
+                    <!-- Clé API -->
+                    <div id="scrape-apikey-block" style="background:var(--bg-elevated); border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:18px;">
+                        <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px; font-size:13px; font-weight:600; color:var(--text-secondary);">
+                            <i class="fas fa-key" style="color:#A78BFA;"></i>
+                            Clé Adzuna — gratuite sur <a href="https://developer.adzuna.com/signup" target="_blank" style="color:#A78BFA;">developer.adzuna.com</a>
+                        </div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr auto; gap:10px; align-items:end;">
+                            <div>
+                                <label class="form-label" style="font-size:12px;">App ID</label>
+                                <input type="text" class="form-input" id="adzuna-app-id" placeholder="ex: a1b2c3d4" oninput="saveAdzunaKey()">
+                            </div>
+                            <div>
+                                <label class="form-label" style="font-size:12px;">App Key</label>
+                                <input type="text" class="form-input" id="adzuna-app-key" placeholder="ex: e5f6g7h8..." oninput="saveAdzunaKey()">
+                            </div>
+                            <div>
+                                <label class="form-label" style="font-size:12px;">&nbsp;</label>
+                                <button class="btn btn-secondary btn-sm" onclick="testAdzunaKey()">
+                                    <i class="fas fa-plug"></i> Tester
+                                </button>
                             </div>
                         </div>
-                        <div id="api-jobs-list" style="max-height: 400px; overflow-y: auto;"></div>
+                        <div id="adzuna-key-status" style="margin-top:8px; font-size:12px; color:var(--text-muted);"></div>
                     </div>
-                    <div id="api-loading" style="display: none; text-align: center; padding: 40px;">
-                        <i class="fas fa-spinner fa-spin" style="font-size: 32px; color: var(--accent-green);"></i>
-                        <p style="margin-top: 12px; color: var(--text-muted);">Recherche en cours...</p>
+
+                    <div style="display:grid; grid-template-columns:1fr 1fr auto auto; gap:12px; align-items:end;">
+                        <div>
+                            <label class="form-label">Mots-clés</label>
+                            <input type="text" class="form-input" id="scrape-keywords" value="Developer" placeholder="Developer, IT, Entwickler...">
+                        </div>
+                        <div>
+                            <label class="form-label">Ville</label>
+                            <input type="text" class="form-input" id="scrape-city" value="Karlsruhe" placeholder="Karlsruhe, Freiburg...">
+                        </div>
+                        <div>
+                            <label class="form-label">Pays</label>
+                            <select class="form-select" id="scrape-country">
+                                <option value="de">🇩🇪 Allemagne</option>
+                                <option value="fr">🇫🇷 France</option>
+                                <option value="both">🌍 Les deux</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label">&nbsp;</label>
+                            <button class="btn btn-primary" id="scrape-go-btn" onclick="runScraper()" style="background:linear-gradient(135deg,#7C3AED,#A78BFA); white-space:nowrap;">
+                                <i class="fas fa-search"></i> Lancer
+                            </button>
+                        </div>
+                    </div>
+                    <div id="scrape-status" style="margin-top:12px; font-size:13px; color:var(--text-muted); min-height:20px;"></div>
+
+                    <!-- Résultats -->
+                    <div id="scrape-results" style="margin-top:20px; display:none;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                            <span id="scrape-count" style="font-size:13px; color:var(--text-muted);"></span>
+                            <button onclick="saveAllScrapedJobs()" class="btn btn-secondary btn-sm">
+                                <i class="fas fa-bookmark"></i> Tout sauvegarder
+                            </button>
+                        </div>
+                        <div id="scrape-results-list" style="display:flex; flex-direction:column; gap:10px; max-height:400px; overflow-y:auto;"></div>
                     </div>
                 </div>
 
-                <h3 style="margin-bottom: 16px;">Mes offres sauvegardées</h3>
                 <div class="cards-grid" id="jobs-grid">
                 </div>
             </div>
@@ -2447,42 +2612,6 @@
                     <button class="btn btn-primary" onclick="openModal('interview-modal')">
                         <i class="fas fa-plus"></i> Ajouter une préparation
                     </button>
-                </div>
-
-                <div class="stats-grid" style="margin-bottom: 24px;">
-                    <div class="stat-card" onclick="showQuestionBank()" style="cursor: pointer;">
-                        <div class="stat-card-icon purple">
-                            <i class="fas fa-question-circle"></i>
-                        </div>
-                        <div class="stat-card-value">50+</div>
-                        <div class="stat-card-label">Questions fréquentes</div>
-                    </div>
-                    <div class="stat-card" onclick="startMockInterview()" style="cursor: pointer;">
-                        <div class="stat-card-icon green">
-                            <i class="fas fa-microphone-alt"></i>
-                        </div>
-                        <div class="stat-card-value"><i class="fas fa-play"></i></div>
-                        <div class="stat-card-label">Simulateur d'entretien</div>
-                    </div>
-                    <div class="stat-card" onclick="showTips()" style="cursor: pointer;">
-                        <div class="stat-card-icon gold">
-                            <i class="fas fa-lightbulb"></i>
-                        </div>
-                        <div class="stat-card-value">10</div>
-                        <div class="stat-card-label">Conseils pratiques</div>
-                    </div>
-                </div>
-
-                <div id="interview-tools" style="display: none; margin-bottom: 32px;">
-                    <div class="chart-card" style="background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 24px;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                            <h3 id="tool-title" style="font-size: 18px; font-weight: 600;">Questions fréquentes</h3>
-                            <button onclick="closeInterviewTools()" style="background: none; border: none; font-size: 20px; cursor: pointer; color: var(--text-muted);">
-                                <i class="fas fa-times"></i>
-                            </button>
-                        </div>
-                        <div id="tool-content"></div>
-                    </div>
                 </div>
 
                 <div class="table-container">
@@ -2562,12 +2691,135 @@
                 </div>
             </div>
 
+            <!-- Recherche Auto Page -->
+            <div class="page" id="page-auto">
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">Recherche Automatique</h1>
+                        <p class="page-subtitle">Scraping Indeed France & Allemagne — résultats sauvegardés localement</p>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" onclick="clearAutoJobs()">
+                        <i class="fas fa-trash"></i> Vider les résultats
+                    </button>
+                </div>
+
+                <!-- Barre de recherche -->
+                <div class="settings-section" style="padding: 24px; margin-bottom: 24px;">
+                    <div class="auto-search-bar">
+                        <div class="form-group">
+                            <label class="form-label">Mots-clés</label>
+                            <input type="text" class="form-input" id="auto-keywords"
+                                placeholder="Developer, IT, Entwickler..."
+                                value="Developer IT">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Ville</label>
+                            <input type="text" class="form-input" id="auto-city"
+                                placeholder="Karlsruhe, Freiburg..."
+                                value="Karlsruhe">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Pays</label>
+                            <select class="form-select" id="auto-country">
+                                <option value="de">🇩🇪 Allemagne</option>
+                                <option value="fr">🇫🇷 France</option>
+                                <option value="both">🌍 Les deux</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">&nbsp;</label>
+                            <button class="btn btn-primary" id="auto-search-btn" onclick="launchAutoSearch()">
+                                <i class="fas fa-search"></i> Rechercher
+                            </button>
+                        </div>
+                    </div>
+                    <div id="auto-search-status" style="font-size:13px; color: var(--text-muted); margin-top: 8px;"></div>
+                </div>
+
+                <!-- Stats -->
+                <div class="auto-stats-bar" id="auto-stats-bar" style="display:none;">
+                    <div class="auto-stat-pill">
+                        <i class="fas fa-list" style="color: var(--accent-green);"></i>
+                        <span>Total : <strong id="auto-stat-total">0</strong></span>
+                    </div>
+                    <div class="auto-stat-pill">
+                        <i class="fas fa-bookmark" style="color: var(--status-contacted);"></i>
+                        <span>Sauvegardés : <strong id="auto-stat-saved">0</strong></span>
+                    </div>
+                    <div class="auto-stat-pill">
+                        <i class="fas fa-flag" style="color: var(--status-entretien);"></i>
+                        <span>🇩🇪 Allemagne : <strong id="auto-stat-de">0</strong></span>
+                    </div>
+                    <div class="auto-stat-pill">
+                        <i class="fas fa-flag" style="color: var(--accent-green);"></i>
+                        <span>🇫🇷 France : <strong id="auto-stat-fr">0</strong></span>
+                    </div>
+                </div>
+
+                <!-- Filtres des résultats -->
+                <div class="auto-filter-bar" id="auto-filter-bar" style="display:none;">
+                    <select class="filter-select" id="auto-filter-country" onchange="renderAutoResults()">
+                        <option value="all">Tous les pays</option>
+                        <option value="de">🇩🇪 Allemagne</option>
+                        <option value="fr">🇫🇷 France</option>
+                    </select>
+                    <select class="filter-select" id="auto-filter-saved" onchange="renderAutoResults()">
+                        <option value="all">Tous</option>
+                        <option value="new">Non sauvegardés</option>
+                        <option value="saved">Sauvegardés</option>
+                    </select>
+                    <input type="text" class="filter-select" id="auto-filter-text"
+                        placeholder="Filtrer par titre ou entreprise..."
+                        oninput="renderAutoResults()"
+                        style="min-width: 220px;">
+                </div>
+
+                <!-- Grille des résultats -->
+                <div class="auto-results-grid" id="auto-results-grid">
+                    <div class="auto-empty">
+                        <i class="fas fa-robot"></i>
+                        <p style="font-size:16px; margin-bottom:8px;">Lance une recherche pour voir les offres</p>
+                        <p style="font-size:13px;">Les résultats sont récupérés depuis Indeed et sauvegardés dans ton navigateur</p>
+                    </div>
+                </div>
+            </div>
+
             <!-- Settings Page -->
             <div class="page" id="page-settings">
                 <div class="page-header">
                     <div>
                         <h1 class="page-title">Paramètres</h1>
                         <p class="page-subtitle">Gestion des données</p>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3 class="settings-section-title">
+                        <i class="fas fa-cloud"></i>
+                        Sauvegarde Cloud — Supabase
+                    </h3>
+                    <p>Connecte ton projet Supabase pour sauvegarder tes données dans le cloud. Elles seront synchronisées automatiquement à chaque modification.</p>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:16px;">
+                        <div class="form-group">
+                            <label class="form-label">Project URL</label>
+                            <input type="text" class="form-input" id="sb-url" placeholder="https://xxxx.supabase.co" oninput="saveSbConfig()">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Anon Key</label>
+                            <input type="text" class="form-input" id="sb-key" placeholder="eyJhbGci..." oninput="saveSbConfig()">
+                        </div>
+                    </div>
+                    <div class="settings-buttons" style="align-items:center; gap:14px;">
+                        <button class="btn btn-primary" onclick="testAndConnectSupabase()">
+                            <i class="fas fa-plug"></i> Connecter
+                        </button>
+                        <button class="btn btn-secondary" onclick="pushToSupabase(true)">
+                            <i class="fas fa-upload"></i> Sauvegarder maintenant
+                        </button>
+                        <button class="btn btn-secondary" onclick="pullFromSupabase()">
+                            <i class="fas fa-download"></i> Restaurer depuis cloud
+                        </button>
+                        <span id="sb-status" style="font-size:13px; color:var(--text-muted);"></span>
                     </div>
                 </div>
 
@@ -3044,14 +3296,6 @@
         document.addEventListener('DOMContentLoaded', () => {
             const user = checkAuth();
             if (!user) return;
-
-            // Request notification permission
-            if ('Notification' in window && Notification.permission === 'default') {
-                Notification.requestPermission();
-            }
-
-            // Check and show reminder notifications
-            setTimeout(checkReminders, 2000);
 
             // Display user info in sidebar
             const userHtml = `
@@ -3668,8 +3912,6 @@
             document.getElementById('count-contacted').textContent = companies.filter(c => c.status === 'contacted').length;
             document.getElementById('count-entretien').textContent = companies.filter(c => c.status === 'entretien').length;
 
-            renderDashboardCharts(companies);
-
             const recentCompanies = companies.slice(-5).reverse();
             const tbody = document.getElementById('recent-companies');
 
@@ -3703,97 +3945,6 @@
             }
         }
 
-        let dashboardCharts = {};
-
-        function renderDashboardCharts(companies) {
-            const pending = companies.filter(c => c.status === 'pending').length;
-            const contacted = companies.filter(c => c.status === 'contacted').length;
-            const entretien = companies.filter(c => c.status === 'entretien').length;
-
-            const france = companies.filter(c => c.country === 'france').length;
-            const allemagne = companies.filter(c => c.country === 'allemagne').length;
-
-            if (dashboardCharts.status) dashboardCharts.status.destroy();
-            if (dashboardCharts.country) dashboardCharts.country.destroy();
-            if (dashboardCharts.timeline) dashboardCharts.timeline.destroy();
-
-            const statusCtx = document.getElementById('dashboard-status-chart').getContext('2d');
-            dashboardCharts.status = new Chart(statusCtx, {
-                type: 'doughnut',
-                data: {
-                    labels: ['À contacter', 'Contacté', 'Entretien'],
-                    datasets: [{
-                        data: [pending, contacted, entretien],
-                        backgroundColor: ['#64748B', '#7C3AED', '#00FF87'],
-                        borderWidth: 0
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    plugins: {
-                        legend: {
-                            position: 'bottom',
-                            labels: { padding: 20, usePointStyle: true }
-                        }
-                    }
-                }
-            });
-
-            const countryCtx = document.getElementById('dashboard-country-chart').getContext('2d');
-            dashboardCharts.country = new Chart(countryCtx, {
-                type: 'bar',
-                data: {
-                    labels: ['France', 'Allemagne'],
-                    datasets: [{
-                        data: [france, allemagne],
-                        backgroundColor: ['#00FF87', '#7C3AED'],
-                        borderRadius: 8
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        y: { beginAtZero: true, ticks: { stepSize: 1 } }
-                    }
-                }
-            });
-
-            const last30Days = [];
-            const counts = [];
-            for (let i = 29; i >= 0; i--) {
-                const date = new Date();
-                date.setDate(date.getDate() - i);
-                const dateStr = date.toISOString().split('T')[0];
-                last30Days.push(date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }));
-                counts.push(companies.filter(c => c.dateAdded && c.dateAdded.startsWith(dateStr)).length);
-            }
-
-            const timelineCtx = document.getElementById('dashboard-timeline-chart').getContext('2d');
-            dashboardCharts.timeline = new Chart(timelineCtx, {
-                type: 'line',
-                data: {
-                    labels: last30Days,
-                    datasets: [{
-                        label: 'Candidatures',
-                        data: counts,
-                        borderColor: '#00FF87',
-                        backgroundColor: 'rgba(0, 255, 135, 0.1)',
-                        fill: true,
-                        tension: 0.4
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        y: { beginAtZero: true, ticks: { stepSize: 1 } },
-                        x: { display: false }
-                    }
-                }
-            });
-        }
-
         function updateSidebarStats() {
             const companies = getData(STORAGE_KEYS.companies);
             document.getElementById('sidebar-total').textContent = companies.length;
@@ -3824,144 +3975,6 @@
             URL.revokeObjectURL(url);
 
             showToast('Données exportées avec succès', 'success');
-        }
-
-        function exportToCSV(type) {
-            let data = [];
-            let headers = [];
-            let filename = '';
-
-            if (type === 'companies') {
-                data = getData(STORAGE_KEYS.companies);
-                headers = ['Nom', 'Pays', 'Statut', 'Ville', 'Site', 'Date ajout'];
-                filename = 'entreprises.csv';
-            } else if (type === 'cvs') {
-                data = getData(STORAGE_KEYS.cvs);
-                headers = ['Titre', 'Pays', 'Version', 'Date création'];
-                filename = 'cvs.csv';
-            } else if (type === 'contacts') {
-                data = getData(STORAGE_KEYS.contacts);
-                headers = ['Nom', 'Prénom', 'Entreprise', 'Email', 'Téléphone', 'Pays'];
-                filename = 'contacts.csv';
-            }
-
-            if (data.length === 0) {
-                showToast('Aucune donnée à exporter', 'error');
-                return;
-            }
-
-            const csvContent = [
-                headers.join(','),
-                ...data.map(item => {
-                    if (type === 'companies') {
-                        return `"${item.name || ''}","${item.country === 'france' ? 'France' : 'Allemagne'}","${item.status || ''}","${item.city || ''}","${item.website || ''}","${item.dateAdded || ''}"`;
-                    } else if (type === 'cvs') {
-                        return `"${item.title || ''}","${item.country === 'france' ? 'France' : 'Allemagne'}","${item.version || ''}","${item.dateCreated || ''}"`;
-                    } else if (type === 'contacts') {
-                        return `"${item.lastName || ''}","${item.firstName || ''}","${item.company || ''}","${item.email || ''}","${item.phone || ''}","${item.country === 'france' ? 'France' : 'Allemagne'}"`;
-                    }
-                })
-            ].join('\n');
-
-            const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8' });
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(blob);
-            link.download = filename;
-            link.click();
-
-            showToast(`${filename} exporté avec succès`, 'success');
-        }
-
-        function exportToPDF(type) {
-            let data = [];
-            let title = '';
-            let filename = '';
-
-            if (type === 'companies') {
-                data = getData(STORAGE_KEYS.companies);
-                title = 'Liste des Entreprises';
-                filename = 'entreprises.pdf';
-            } else if (type === 'cvs') {
-                data = getData(STORAGE_KEYS.cvs);
-                title = 'Liste des CVs';
-                filename = 'cvs.pdf';
-            } else if (type === 'contacts') {
-                data = getData(STORAGE_KEYS.contacts);
-                title = 'Liste des Contacts';
-                filename = 'contacts.pdf';
-            }
-
-            if (data.length === 0) {
-                showToast('Aucune donnée à exporter', 'error');
-                return;
-            }
-
-            const printWindow = window.open('', '_blank');
-            let html = `
-                <!DOCTYPE html>
-                <html>
-                <head>
-                    <title>${title}</title>
-                    <style>
-                        body { font-family: Arial, sans-serif; padding: 20px; }
-                        h1 { color: #0F1115; border-bottom: 2px solid #00FF87; padding-bottom: 10px; }
-                        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-                        th { background: #00FF87; color: #000; padding: 12px; text-align: left; }
-                        td { padding: 10px; border-bottom: 1px solid #ddd; }
-                        tr:nth-child(even) { background: #f9f9f9; }
-                        .status { padding: 4px 8px; border-radius: 4px; font-size: 12px; }
-                        .pending { background: #e2e8f0; }
-                        .contacted { background: #ede9fe; color: #7C3AED; }
-                        .entretien { background: #d1fae5; color: #059669; }
-                    </style>
-                </head>
-                <body>
-                    <h1>${title}</h1>
-                    <p>Exporté le ${new Date().toLocaleDateString('fr-FR')}</p>
-                    <table>
-                        <thead>
-            `;
-
-            if (type === 'companies') {
-                html += `<tr><th>Entreprise</th><th>Pays</th><th>Ville</th><th>Statut</th><th>Date</th></tr></thead><tbody>`;
-                data.forEach(item => {
-                    html += `<tr>
-                        <td>${item.name || '-'}</td>
-                        <td>${item.country === 'france' ? 'France' : 'Allemagne'}</td>
-                        <td>${item.city || '-'}</td>
-                        <td><span class="status ${item.status}">${item.status === 'pending' ? 'À contacter' : item.status === 'contacted' ? 'Contacté' : 'Entretien'}</span></td>
-                        <td>${item.dateAdded || '-'}</td>
-                    </tr>`;
-                });
-            } else if (type === 'cvs') {
-                html += `<tr><th>Titre</th><th>Pays</th><th>Version</th><th>Date</th></tr></thead><tbody>`;
-                data.forEach(item => {
-                    html += `<tr>
-                        <td>${item.title || '-'}</td>
-                        <td>${item.country === 'france' ? 'France' : 'Allemagne'}</td>
-                        <td>${item.version || '-'}</td>
-                        <td>${item.dateCreated || '-'}</td>
-                    </tr>`;
-                });
-            } else if (type === 'contacts') {
-                html += `<tr><th>Nom</th><th>Prénom</th><th>Entreprise</th><th>Email</th><th>Téléphone</th></tr></thead><tbody>`;
-                data.forEach(item => {
-                    html += `<tr>
-                        <td>${item.lastName || '-'}</td>
-                        <td>${item.firstName || '-'}</td>
-                        <td>${item.company || '-'}</td>
-                        <td>${item.email || '-'}</td>
-                        <td>${item.phone || '-'}</td>
-                    </tr>`;
-                });
-            }
-
-            html += `</tbody></table></body></html>`;
-            printWindow.document.write(html);
-            printWindow.document.close();
-            printWindow.print();
-
-            showToast(`${filename} exporté (impression)`, 'success');
         }
 
         function importData(event) {
@@ -4029,42 +4042,6 @@
                 closeModal('confirm-modal');
             };
             openModal('confirm-modal');
-        }
-
-        function checkReminders() {
-            const companies = getData(STORAGE_KEYS.companies);
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-
-            const todayReminders = companies.filter(c => c.dateRelance).filter(c => {
-                const relDate = new Date(c.dateRelance);
-                relDate.setHours(0, 0, 0, 0);
-                return relDate.getTime() === today.getTime();
-            });
-
-            const upcomingReminders = companies.filter(c => c.dateRelance).filter(c => {
-                const relDate = new Date(c.dateRelance);
-                relDate.setHours(0, 0, 0, 0);
-                const tomorrow = new Date(today);
-                tomorrow.setDate(tomorrow.getDate() + 1);
-                return relDate.getTime() === tomorrow.getTime();
-            });
-
-            if (todayReminders.length > 0) {
-                showToast(`🎯 ${todayReminders.length} entretien(s)/relance(s) aujourd'hui!`, 'warning');
-                if ('Notification' in window && Notification.permission === 'granted') {
-                    new Notification('DigiCarrier - Rappels', {
-                        body: `${todayReminders.length} entretien(s) prévu(s) aujourd'hui`,
-                        icon: '1.png'
-                    });
-                }
-            }
-
-            if (upcomingReminders.length > 0 && todayReminders.length === 0) {
-                showToast(`📅 ${upcomingReminders.length} entretien(s) demain`, 'info');
-            }
-
-            localStorage.setItem('lastReminderCheck', today.toISOString());
         }
 
         function showToast(message, type = 'success') {
@@ -4413,113 +4390,6 @@
             }
         };
 
-        // Jobs API Search
-        const mockJobsAPI = [
-            { title: "Développeur Full Stack", company: "TechCorp", location: "Paris, France", source: "linkedin", url: "#", salary: "45-65K€", type: "CDI" },
-            { title: "Frontend Developer", company: "Digital Agency", location: "Lyon, France", source: "indeed", url: "#", salary: "40-55K€", type: "CDI" },
-            { title: "Software Engineer", company: "Berlin Tech", location: "Berlin, Deutschland", source: "stepstone", url: "#", salary: "55-75K€", type: "CDI" },
-            { title: "Web Developer", company: "StartupXYZ", location: "Munich, Deutschland", source: "linkedin", url: "#", salary: "50-70K€", type: "CDI" },
-            { title: "Backend Entwickler", company: "TechGmbH", location: "Frankfurt, Deutschland", source: "stepstone", url: "#", salary: "60-80K€", type: "CDI" },
-            { title: "Chef de Projet Digital", company: "CabinetConseil", location: "Paris, France", source: "jobfeed", url: "#", salary: "45-60K€", type: "CDI" },
-            { title: "Data Analyst", company: "DataCorp", location: "Lille, France", source: "linkedin", url: "#", salary: "42-58K€", type: "CDI" },
-            { title: "DevOps Engineer", company: "CloudTech", location: "Stuttgart, Deutschland", source: "indeed", url: "#", salary: "65-85K€", type: "CDI" },
-            { title: "Product Manager", company: "InnovateTech", location: "Paris, France", source: "linkedin", url: "#", salary: "55-75K€", type: "CDI" },
-            { title: "UX/UI Designer", company: "DesignStudio", location: "Hamburg, Deutschland", source: "stepstone", url: "#", salary: "45-60K€", type: "CDI" },
-        ];
-
-        let apiSearchResults = [];
-
-        function searchJobsAPI() {
-            const query = document.getElementById('api-job-search').value.toLowerCase();
-            const country = document.getElementById('api-job-country').value;
-            const source = document.getElementById('api-job-source').value;
-
-            document.getElementById('api-results').style.display = 'none';
-            document.getElementById('api-loading').style.display = 'block';
-
-            setTimeout(() => {
-                let results = mockJobsAPI.filter(job => {
-                    const matchQuery = !query || job.title.toLowerCase().includes(query) || job.company.toLowerCase().includes(query);
-                    const matchCountry = !country || (country === 'france' ? job.location.includes('France') : job.location.includes('Deutschland'));
-                    const matchSource = source === 'all' || job.source === source;
-                    return matchQuery && matchCountry && matchSource;
-                });
-
-                apiSearchResults = results;
-                document.getElementById('api-loading').style.display = 'none';
-                document.getElementById('api-results').style.display = 'block';
-                document.getElementById('api-results-count').textContent = `${results.length} résultat(s)`;
-
-                const sourceIcons = {
-                    linkedin: { icon: 'fa-linkedin', color: '#0A66C2' },
-                    indeed: { icon: 'fa-search', color: '#2164F3' },
-                    stepstone: { icon: 'fa-briefcase', color: '#E2001A' },
-                    jobfeed: { icon: 'fa-newspaper', color: '#00A651' }
-                };
-
-                document.getElementById('api-jobs-list').innerHTML = results.map(job => `
-                    <div style="background: var(--bg-elevated); padding: 16px; border-radius: 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--border);">
-                        <div>
-                            <h4 style="margin-bottom: 4px;">${job.title}</h4>
-                            <p style="color: var(--text-muted); font-size: 14px;">
-                                <i class="fas fa-building"></i> ${job.company} 
-                                <span style="margin: 0 8px;">•</span>
-                                <i class="fas fa-map-marker-alt"></i> ${job.location}
-                            </p>
-                            <div style="margin-top: 8px; display: flex; gap: 8px;">
-                                <span style="background: ${sourceIcons[job.source].color}; color: white; padding: 2px 8px; border-radius: 4px; font-size: 11px;">
-                                    <i class="fab ${sourceIcons[job.source].icon}"></i> ${job.source.charAt(0).toUpperCase() + job.source.slice(1)}
-                                </span>
-                                <span style="background: var(--accent-green-subtle); color: var(--accent-green); padding: 2px 8px; border-radius: 4px; font-size: 11px;">${job.type}</span>
-                                <span style="color: var(--text-muted); font-size: 12px;"><i class="fas fa-euro-sign"></i> ${job.salary}</span>
-                            </div>
-                        </div>
-                        <div style="display: flex; gap: 8px;">
-                            <button class="btn btn-sm btn-secondary" onclick="saveJobFromAPI('${job.title}', '${job.company}', '${job.location}')">
-                                <i class="fas fa-bookmark"></i>
-                            </button>
-                            <a href="${job.url}" target="_blank" class="btn btn-sm btn-primary">
-                                <i class="fas fa-external-link-alt"></i>
-                            </a>
-                        </div>
-                    </div>
-                `).join('') || '<p style="text-align: center; color: var(--text-muted); padding: 20px;">Aucun résultat trouvé</p>';
-
-                showToast(`Recherche terminée: ${results.length} offres trouvées`, 'success');
-            }, 1500);
-        }
-
-        function saveJobFromAPI(title, company, location) {
-            const jobs = getData(STORAGE_KEYS.jobs);
-            jobs.push({
-                id: Date.now(),
-                title,
-                company,
-                location,
-                status: 'interested',
-                dateAdded: new Date().toISOString().split('T')[0],
-                source: 'api'
-            });
-            setData(STORAGE_KEYS.jobs, jobs);
-            showToast('Offre sauvegardée!', 'success');
-        }
-
-        function exportAPIResults() {
-            if (apiSearchResults.length === 0) {
-                showToast('Aucun résultat à exporter', 'error');
-                return;
-            }
-            const csv = ['Titre,Entreprise,Location,Source,Salaire,Type',
-                ...apiSearchResults.map(j => `"${j.title}","${j.company}","${j.location}","${j.source}","${j.salary}","${j.type}"`)].join('\n');
-            
-            const blob = new Blob(['\ufeff' + csv], { type: 'text/csv' });
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(blob);
-            link.download = 'offres-emploi.csv';
-            link.click();
-            showToast('Résultats exportés!', 'success');
-        }
-
         // Jobs Management
         function renderJobs() {
             const jobs = getData(STORAGE_KEYS.jobs);
@@ -4621,167 +4491,6 @@
                 addActivity('delete', 'Offre supprimée', job?.title || '');
                 showToast('Offre supprimée', 'success');
             });
-        }
-
-        // Interview Prep Tools
-        const questionBank = {
-            general: [
-                "Parlez-moi de vous",
-                "Quelles sont vos forces et faiblesses ?",
-                "Pourquoi avez-vous postulé chez nous ?",
-                "Où vous voyez-vous dans 5 ans ?",
-                "Pourquoi devrions-nous vous hiring ?",
-                "Qu'est-ce qui vous motive ?",
-                "Décrivez une situation difficile au travail et comment vous l'avez résolue",
-                "Êtes-vous prêt à travailler en équipe ?",
-                "Comment gérez-vous le stress ?",
-                "Quelles sont vos attentes salariales ?"
-            ],
-            technique: [
-                "Expliquez un projet technique dont vous êtes fier",
-                "Comment restez-vous à jour avec les nouvelles technologies ?",
-                "Décrivez votre processus de résolution de problèmes",
-                "Comment abordez-vous un nouveau sujet technique ?",
-                "Quelle est votre langue de programmation préférée et pourquoi ?",
-                "Comment testez-vous votre code ?",
-                "Expliquez le concept de..."
-            ],
-            situational: [
-                "Que feriez-vous si un collègue ne fait pas son travail ?",
-                "Comment géreriez-vous un désaccord avec votre manager ?",
-                "Que feriez-vous si un projet ne respecte pas les délais ?",
-                "Comment priorisez-vous vos tâches ?",
-                "Comment gérez-vous les critiques ?"
-            ]
-        };
-
-        const tips = [
-            "Recherchez l'entreprise avant l'entretien - son histoire, valeurs, actualité",
-            "Préparez des questions pertinentes pour le recruteur",
-            "Pratiquez vos réponses à voix haute",
-            "Arrivez 5-10 minutes en avance",
-            "Habillez-vous professionnellement même en visioconférence",
-            "Ayez une attitude positive et montrez votre motivation",
-            "Préparez des exemples concrets de vos réalisations",
-            "Posez des questions sur l'équipe et la culture d'entreprise",
-            "Envoyez un mail de remerciement après l'entretien",
-            "Préparez votre propre preguntas pour le tour de table"
-        ];
-
-        function showQuestionBank() {
-            document.getElementById('interview-tools').style.display = 'block';
-            document.getElementById('tool-title').textContent = 'Questions fréquentes';
-            
-            let html = `
-                <div style="margin-bottom: 20px;">
-                    <h4 style="color: #00FF87; margin-bottom: 12px;">Questions générales</h4>
-                    <ul style="list-style: none; padding: 0;">
-                        ${questionBank.general.map(q => `<li style="padding: 8px 0; border-bottom: 1px solid var(--border);"><i class="fas fa-comment" style="color: var(--text-muted); margin-right: 10px;"></i>${q}</li>`).join('')}
-                    </ul>
-                </div>
-                <div style="margin-bottom: 20px;">
-                    <h4 style="color: #7C3AED; margin-bottom: 12px;">Questions techniques</h4>
-                    <ul style="list-style: none; padding: 0;">
-                        ${questionBank.technique.map(q => `<li style="padding: 8px 0; border-bottom: 1px solid var(--border);"><i class="fas fa-code" style="color: var(--text-muted); margin-right: 10px;"></i>${q}</li>`).join('')}
-                    </ul>
-                </div>
-                <div>
-                    <h4 style="color: #F59E0B; margin-bottom: 12px;">Questions situationnelles</h4>
-                    <ul style="list-style: none; padding: 0;">
-                        ${questionBank.situational.map(q => `<li style="padding: 8px 0; border-bottom: 1px solid var(--border);"><i class="fas fa-balance-scale" style="color: var(--text-muted); margin-right: 10px;"></i>${q}</li>`).join('')}
-                    </ul>
-                </div>
-            `;
-            document.getElementById('tool-content').innerHTML = html;
-        }
-
-        let currentMockQuestion = 0;
-        let mockQuestions = [];
-
-        function startMockInterview() {
-            document.getElementById('interview-tools').style.display = 'block';
-            document.getElementById('tool-title').textContent = 'Simulateur d\'entretien';
-            currentMockQuestion = 0;
-            mockQuestions = [...questionBank.general, ...questionBank.situational].sort(() => Math.random() - 0.5).slice(0, 5);
-            
-            showMockQuestion();
-        }
-
-        function showMockQuestion() {
-            const container = document.getElementById('tool-content');
-            if (currentMockQuestion >= mockQuestions.length) {
-                container.innerHTML = `
-                    <div style="text-align: center; padding: 40px;">
-                        <i class="fas fa-check-circle" style="font-size: 48px; color: #00FF87; margin-bottom: 20px;"></i>
-                        <h3 style="margin-bottom: 10px;">Simulation terminée!</h3>
-                        <p style="color: var(--text-muted); margin-bottom: 20px;">Vous avez pratiqué ${mockQuestions.length} questions</p>
-                        <button class="btn btn-primary" onclick="startMockInterview()">
-                            <i class="fas fa-redo"></i> Recommencer
-                        </button>
-                    </div>
-                `;
-                return;
-            }
-
-            container.innerHTML = `
-                <div style="margin-bottom: 20px;">
-                    <div style="display: flex; justify-content: space-between; margin-bottom: 16px; color: var(--text-muted); font-size: 14px;">
-                        <span>Question ${currentMockQuestion + 1} / ${mockQuestions.length}</span>
-                        <span>${Math.round((currentMockQuestion / mockQuestions.length) * 100)}%</span>
-                    </div>
-                    <div style="background: var(--bg-elevated); padding: 24px; border-radius: 12px; margin-bottom: 20px;">
-                        <p style="font-size: 18px; font-weight: 500;">${mockQuestions[currentMockQuestion]}</p>
-                    </div>
-                    <textarea id="mock-answer" placeholder="Préparez votre réponse..." style="width: 100%; min-height: 120px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 12px; padding: 16px; color: var(--text-primary); font-family: inherit; resize: vertical;"></textarea>
-                </div>
-                <div style="display: flex; gap: 10px; justify-content: flex-end;">
-                    <button class="btn btn-secondary" onclick="skipMockQuestion()">
-                        Passer <i class="fas fa-arrow-right"></i>
-                    </button>
-                    <button class="btn btn-primary" onclick="nextMockQuestion()">
-                        Suivant <i class="fas fa-chevron-right"></i>
-                    </button>
-                </div>
-            `;
-        }
-
-        function nextMockQuestion() {
-            const answer = document.getElementById('mock-answer')?.value;
-            if (answer && answer.trim()) {
-                const savedAnswers = JSON.parse(localStorage.getItem('mockAnswers') || '[]');
-                savedAnswers.push({ question: mockQuestions[currentMockQuestion], answer: answer, date: new Date().toISOString() });
-                localStorage.setItem('mockAnswers', JSON.stringify(savedAnswers));
-            }
-            currentMockQuestion++;
-            showMockQuestion();
-        }
-
-        function skipMockQuestion() {
-            currentMockQuestion++;
-            showMockQuestion();
-        }
-
-        function showTips() {
-            document.getElementById('interview-tools').style.display = 'block';
-            document.getElementById('tool-title').textContent = 'Conseils pour réussir';
-            
-            let html = `<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;">`;
-            tips.forEach((tip, i) => {
-                html += `
-                    <div style="background: var(--bg-elevated); padding: 20px; border-radius: 12px; border-left: 3px solid var(--accent-green);">
-                        <div style="display: flex; align-items: flex-start; gap: 12px;">
-                            <span style="font-size: 20px;">${i + 1}</span>
-                            <p>${tip}</p>
-                        </div>
-                    </div>
-                `;
-            });
-            html += `</div>`;
-            document.getElementById('tool-content').innerHTML = html;
-        }
-
-        function closeInterviewTools() {
-            document.getElementById('interview-tools').style.display = 'none';
         }
 
         // Interviews Management
@@ -5011,6 +4720,637 @@
             renderJobs();
             renderInterviews();
             renderGoals();
+        };
+
+        // ════════════════════════════════════════════
+        // SCRAPER INTÉGRÉ — panneau dans Offres d'emploi
+        // ════════════════════════════════════════════
+        let _scrapedResults = [];
+
+        function openScrapePanel() {
+            document.getElementById('scrape-panel').style.display = 'block';
+            loadAdzunaKeyFields();
+            document.getElementById('scrape-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function closeScrapePanel() {
+            document.getElementById('scrape-panel').style.display = 'none';
+        }
+
+        async function runScraper() {
+            const keywords = document.getElementById('scrape-keywords').value.trim() || 'Developer';
+            const city     = document.getElementById('scrape-city').value.trim() || 'Karlsruhe';
+            const country  = document.getElementById('scrape-country').value;
+            const btn      = document.getElementById('scrape-go-btn');
+            const status   = document.getElementById('scrape-status');
+
+            btn.disabled = true;
+            btn.innerHTML = '<span style="display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;"></span> Scraping...';
+            status.innerHTML = '';
+            _scrapedResults = [];
+
+            const countries = country === 'both' ? ['de', 'fr'] : [country];
+            const errors = [];
+
+            for (const cc of countries) {
+                try {
+                    if (cc === 'de') {
+                        status.textContent = 'Connexion à Bundesagentur für Arbeit 🇩🇪...';
+                        const jobs = await fetchBundesagentur(keywords, city);
+                        _scrapedResults.push(...jobs);
+                    } else {
+                        status.textContent = 'Connexion à Indeed France 🇫🇷...';
+                        const jobs = await fetchFranceTravail(keywords, city);
+                        _scrapedResults.push(...jobs);
+                    }
+                    await new Promise(r => setTimeout(r, 400 + Math.random() * 400));
+                } catch(e) {
+                    errors.push((cc === 'de' ? 'Bundesagentur 🇩🇪' : 'Indeed FR 🇫🇷') + ': ' + e.message);
+                }
+            }
+
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-search"></i> Lancer';
+
+            if (errors.length && !_scrapedResults.length) {
+                status.innerHTML = '<span style="color:var(--danger)"><i class="fas fa-exclamation-circle"></i> ' + errors.join(' · ') + '</span>';
+            } else if (_scrapedResults.length) {
+                status.innerHTML = '<span style="color:var(--accent-green)"><i class="fas fa-check-circle"></i> ' + _scrapedResults.length + ' offres trouvées</span>';
+                renderScrapedResults();
+            } else {
+                status.textContent = 'Aucun résultat — essaie d\'autres mots-clés.';
+            }
+        }
+
+        // ── Adzuna API (🇩🇪 + 🇫🇷, gratuit, CORS supporté) ──
+        const ADZUNA_KEY = 'cvault_adzuna';
+
+        function getAdzunaKey() {
+            return JSON.parse(localStorage.getItem(ADZUNA_KEY) || '{}');
+        }
+
+        function saveAdzunaKey() {
+            const id  = document.getElementById('adzuna-app-id').value.trim();
+            const key = document.getElementById('adzuna-app-key').value.trim();
+            localStorage.setItem(ADZUNA_KEY, JSON.stringify({ id, key }));
+        }
+
+        function loadAdzunaKeyFields() {
+            const { id, key } = getAdzunaKey();
+            const idEl  = document.getElementById('adzuna-app-id');
+            const keyEl = document.getElementById('adzuna-app-key');
+            if (idEl && id)  idEl.value  = id;
+            if (keyEl && key) keyEl.value = key;
+        }
+
+        async function testAdzunaKey() {
+            const { id, key } = getAdzunaKey();
+            const st = document.getElementById('adzuna-key-status');
+            if (!id || !key) {
+                st.innerHTML = '<span style="color:var(--danger)">Entre ton App ID et App Key d\'abord</span>';
+                return;
+            }
+            st.innerHTML = '<span style="color:var(--text-muted)">Test en cours...</span>';
+            try {
+                const jobs = await fetchAdzuna('developer', 'Berlin', 'de');
+                st.innerHTML = '<span style="color:var(--accent-green)"><i class="fas fa-check-circle"></i> Clé valide — ' + jobs.length + ' offres test récupérées</span>';
+            } catch(e) {
+                st.innerHTML = '<span style="color:var(--danger)"><i class="fas fa-times-circle"></i> ' + e.message + '</span>';
+            }
+        }
+
+        async function fetchAdzuna(keywords, city, cc) {
+            const { id, key } = getAdzunaKey();
+            if (!id || !key) throw new Error('Configure ton App ID et App Key Adzuna ci-dessus');
+
+            const countryCode = cc === 'fr' ? 'fr' : 'de';
+            const params = new URLSearchParams({
+                app_id:          id,
+                app_key:         key,
+                what:            keywords,
+                where:           city,
+                distance:        50,
+                results_per_page: 20,
+                sort_by:         'date'
+            });
+
+            const url = 'https://api.adzuna.com/v1/api/jobs/' + countryCode + '/search/1?' + params;
+            const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
+
+            if (res.status === 401) throw new Error('Clé API invalide');
+            if (!res.ok) throw new Error('Adzuna HTTP ' + res.status);
+
+            const data = await res.json();
+            const list = data.results || [];
+            if (!list.length) throw new Error('Aucune offre trouvée pour "' + keywords + '" à ' + city);
+
+            return list.map(job => ({
+                title:       job.title || '—',
+                company:     (job.company && job.company.display_name) ? job.company.display_name : '—',
+                location:    (job.location && job.location.display_name) ? job.location.display_name : city,
+                salary:      job.salary_min ? Math.round(job.salary_min) + '–' + Math.round(job.salary_max || job.salary_min) + ' €/an' : '',
+                description: job.description ? job.description.slice(0, 200) : '',
+                url:         job.redirect_url || job.id || '',
+                country:     cc,
+                date:        job.created || ''
+            })).filter(j => j.title && j.url);
+        }
+
+        // Alias pour compatibilité avec les deux sections (scraper + recherche auto)
+        async function fetchBundesagentur(keywords, city) { return fetchAdzuna(keywords, city, 'de'); }
+        async function fetchFranceTravail(keywords, city)  { return fetchAdzuna(keywords, city, 'fr'); }
+
+        function renderScrapedResults() {
+            const container = document.getElementById('scrape-results');
+            const list      = document.getElementById('scrape-results-list');
+            const count     = document.getElementById('scrape-count');
+
+            container.style.display = 'block';
+            count.textContent = _scrapedResults.length + ' offres trouvées';
+
+            list.innerHTML = _scrapedResults.map((job, i) => {
+                const flag = job.country === 'de' ? '🇩🇪' : '🇫🇷';
+                return '<div style="background:var(--bg-elevated);border:1px solid var(--border);border-radius:12px;padding:16px;display:flex;gap:14px;align-items:flex-start;">'
+                    + '<div style="flex:1;min-width:0;">'
+                    + '<div style="font-weight:600;font-size:14px;margin-bottom:4px;">' + flag + ' ' + escHtml(job.title) + '</div>'
+                    + '<div style="color:var(--text-muted);font-size:13px;margin-bottom:4px;">' + escHtml(job.company) + ' · ' + escHtml(job.location) + (job.salary ? ' · ' + escHtml(job.salary) : '') + '</div>'
+                    + (job.description ? '<div style="color:var(--text-muted);font-size:12px;line-height:1.5;">' + escHtml(job.description) + '</div>' : '')
+                    + '</div>'
+                    + '<div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0;">'
+                    + '<a href="' + job.url + '" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="text-decoration:none;"><i class="fas fa-external-link-alt"></i> Voir</a>'
+                    + '<button class="btn btn-primary btn-sm" onclick="saveScrapedJob(' + i + ')" style="white-space:nowrap;"><i class="fas fa-bookmark"></i> Sauver</button>'
+                    + '</div>'
+                    + '</div>';
+            }).join('');
+        }
+
+        function escHtml(s) {
+            if (!s) return '';
+            return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+
+        function saveScrapedJob(index) {
+            const job = _scrapedResults[index];
+            if (!job) return;
+            const jobs = getData(STORAGE_KEYS.jobs);
+            if (jobs.some(j => j.link === job.url)) {
+                showToast('Offre déjà sauvegardée', 'success');
+                return;
+            }
+            jobs.push({
+                id: generateId(),
+                title:    job.title,
+                company:  job.company || '—',
+                location: job.location || '',
+                salary:   job.salary || '',
+                type:     'cdi',
+                link:     job.url,
+                notes:    'Indeed ' + (job.country === 'de' ? '🇩🇪' : '🇫🇷') + ' · ' + (job.date ? new Date(job.date).toLocaleDateString('fr-FR') : ''),
+                dateAdded: new Date().toISOString().split('T')[0]
+            });
+            setData(STORAGE_KEYS.jobs, jobs);
+            addActivity('add', 'Offre scrapée sauvegardée', job.title + ' chez ' + job.company);
+            renderJobs();
+            showToast('"' + job.title + '" sauvegardé !', 'success');
+        }
+
+        function saveAllScrapedJobs() {
+            if (!_scrapedResults.length) return;
+            let added = 0;
+            _scrapedResults.forEach((job, i) => {
+                const jobs = getData(STORAGE_KEYS.jobs);
+                if (!jobs.some(j => j.link === job.url)) {
+                    saveScrapedJob(i);
+                    added++;
+                }
+            });
+            showToast(added + ' offres sauvegardées !', 'success');
+        }
+
+        // ════════════════════════════════════════════
+        // RECHERCHE AUTOMATIQUE — Indeed RSS via proxy
+        // ════════════════════════════════════════════
+        const AUTO_JOBS_KEY = 'cvault_auto_jobs';
+        const CORS_PROXY = 'https://api.allorigins.win/get?url=';
+
+        function getAutoJobs() {
+            return JSON.parse(localStorage.getItem(AUTO_JOBS_KEY) || '[]');
+        }
+
+        function setAutoJobs(jobs) {
+            localStorage.setItem(AUTO_JOBS_KEY, JSON.stringify(jobs));
+        }
+
+        function buildIndeedRssUrl(keywords, city, countryCode) {
+            const base = countryCode === 'fr' ? 'https://fr.indeed.com/rss' : 'https://de.indeed.com/rss';
+            const params = new URLSearchParams({ q: keywords, l: city, radius: '50', sort: 'date' });
+            return `${base}?${params.toString()}`;
+        }
+
+        async function fetchIndeedRss(keywords, city, countryCode) {
+            const rssUrl  = buildIndeedRssUrl(keywords, city, countryCode);
+            const contents = await fetchWithProxy(rssUrl);
+
+            const xml   = new DOMParser().parseFromString(contents, 'text/xml');
+            const items = Array.from(xml.querySelectorAll('item'));
+
+            return items.slice(0, 20).map(item => {
+                const getText = tag => item.querySelector(tag)?.textContent?.trim() || '';
+                const link = getText('link') || item.querySelector('guid')?.textContent?.trim() || '';
+                const desc = getText('description').replace(/<[^>]+>/g, '').slice(0, 300);
+
+                return {
+                    id: 'auto-' + btoa(link).slice(0, 16).replace(/[^a-z0-9]/gi, ''),
+                    title: getText('title'),
+                    company: item.getElementsByTagNameNS('*', 'company')[0]?.textContent?.trim() ||
+                             item.querySelector('[nodeName="indeed\\:company"]')?.textContent?.trim() || '—',
+                    location: item.getElementsByTagNameNS('*', 'city')[0]?.textContent?.trim() || city,
+                    salary: item.getElementsByTagNameNS('*', 'salary')[0]?.textContent?.trim() || null,
+                    description: desc,
+                    url: link,
+                    date_posted: getText('pubDate'),
+                    source: 'indeed',
+                    country: countryCode,
+                    status: 'new',
+                    scraped_at: new Date().toISOString()
+                };
+            }).filter(j => j.title && j.url);
+        }
+
+        async function launchAutoSearch() {
+            const keywords = document.getElementById('auto-keywords').value.trim() || 'Developer';
+            const city = document.getElementById('auto-city').value.trim() || 'Karlsruhe';
+            const country = document.getElementById('auto-country').value;
+            const btn = document.getElementById('auto-search-btn');
+            const status = document.getElementById('auto-search-status');
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="auto-spinner"></span> Recherche en cours...';
+            status.textContent = '';
+
+            const countries = country === 'both' ? ['de', 'fr'] : [country];
+            const newJobs = [];
+            const errors = [];
+
+            for (const cc of countries) {
+                try {
+                    if (cc === 'de') {
+                        status.textContent = 'Bundesagentur für Arbeit 🇩🇪...';
+                        const results = await fetchBundesagentur(keywords, city);
+                        newJobs.push(...results);
+                    } else {
+                        status.textContent = 'Indeed France 🇫🇷...';
+                        const results = await fetchFranceTravail(keywords, city);
+                        newJobs.push(...results);
+                    }
+                    await new Promise(r => setTimeout(r, 400 + Math.random() * 400));
+                } catch (err) {
+                    errors.push((cc === 'de' ? 'Bundesagentur 🇩🇪' : 'Indeed FR 🇫🇷') + ': ' + err.message);
+                }
+            }
+
+            // Merge avec les existants (éviter doublons par URL)
+            const existing = getAutoJobs();
+            const existingUrls = new Set(existing.map(j => j.url));
+            const merged = [...existing];
+            let inserted = 0;
+            for (const job of newJobs) {
+                if (!existingUrls.has(job.url)) {
+                    merged.push(job);
+                    existingUrls.add(job.url);
+                    inserted++;
+                }
+            }
+            setAutoJobs(merged);
+
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-search"></i> Rechercher';
+
+            if (errors.length) {
+                status.innerHTML = `<span style="color:var(--danger)"><i class="fas fa-exclamation-circle"></i> ${errors.join(' · ')}</span>`;
+            } else {
+                status.innerHTML = `<span style="color:var(--accent-green)"><i class="fas fa-check-circle"></i> ${inserted} nouvelle(s) offre(s) ajoutée(s) · ${newJobs.length} trouvées</span>`;
+            }
+
+            if (newJobs.length === 0 && !errors.length) {
+                status.innerHTML = `<span style="color:var(--text-muted)">Aucune offre trouvée — essaie d'autres mots-clés ou une autre ville</span>`;
+            }
+
+            renderAutoResults();
+            addActivity('search', 'Recherche auto lancée', `${keywords} à ${city} — ${inserted} nouvelles offres`);
+        }
+
+        function renderAutoResults() {
+            const allJobs = getAutoJobs();
+            const filterCountry = document.getElementById('auto-filter-country')?.value || 'all';
+            const filterSaved = document.getElementById('auto-filter-saved')?.value || 'all';
+            const filterText = (document.getElementById('auto-filter-text')?.value || '').toLowerCase();
+
+            let jobs = allJobs;
+            if (filterCountry !== 'all') jobs = jobs.filter(j => j.country === filterCountry);
+            if (filterSaved === 'new') jobs = jobs.filter(j => j.status === 'new');
+            if (filterSaved === 'saved') jobs = jobs.filter(j => j.status === 'saved');
+            if (filterText) jobs = jobs.filter(j =>
+                j.title.toLowerCase().includes(filterText) ||
+                (j.company || '').toLowerCase().includes(filterText)
+            );
+
+            // Trier par date scraping décroissante
+            jobs.sort((a, b) => new Date(b.scraped_at) - new Date(a.scraped_at));
+
+            const grid = document.getElementById('auto-results-grid');
+            const statsBar = document.getElementById('auto-stats-bar');
+            const filterBar = document.getElementById('auto-filter-bar');
+
+            // Stats
+            const saved = allJobs.filter(j => j.status === 'saved').length;
+            const de = allJobs.filter(j => j.country === 'de').length;
+            const fr = allJobs.filter(j => j.country === 'fr').length;
+            document.getElementById('auto-stat-total').textContent = allJobs.length;
+            document.getElementById('auto-stat-saved').textContent = saved;
+            document.getElementById('auto-stat-de').textContent = de;
+            document.getElementById('auto-stat-fr').textContent = fr;
+
+            if (allJobs.length > 0) {
+                statsBar.style.display = 'flex';
+                filterBar.style.display = 'flex';
+            }
+
+            if (jobs.length === 0) {
+                grid.innerHTML = `
+                    <div class="auto-empty">
+                        <i class="fas fa-search"></i>
+                        <p>Aucune offre ne correspond aux filtres</p>
+                    </div>`;
+                return;
+            }
+
+            grid.innerHTML = jobs.map(job => {
+                const isSaved = job.status === 'saved';
+                const flagIcon = job.country === 'de' ? '🇩🇪' : '🇫🇷';
+                const dateStr = job.date_posted
+                    ? new Date(job.date_posted).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' })
+                    : '';
+                return `
+                <div class="auto-job-card ${isSaved ? 'saved' : ''}" id="auto-card-${job.id}">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                        <span class="auto-job-source">
+                            <i class="fas fa-rss"></i> ${job.source} ${flagIcon}
+                        </span>
+                        ${isSaved ? '<span style="font-size:11px; color:var(--accent-green); font-weight:600;"><i class="fas fa-check-circle"></i> Sauvegardé</span>' : ''}
+                    </div>
+
+                    <div class="auto-job-title">${escapeHtml(job.title)}</div>
+
+                    <div class="auto-job-company">
+                        <i class="fas fa-building" style="color:var(--text-muted); font-size:12px;"></i>
+                        ${escapeHtml(job.company)}
+                    </div>
+
+                    <div class="auto-job-meta">
+                        ${job.location ? `<span><i class="fas fa-map-marker-alt"></i> ${escapeHtml(job.location)}</span>` : ''}
+                        ${job.salary ? `<span><i class="fas fa-euro-sign"></i> ${escapeHtml(job.salary)}</span>` : ''}
+                        ${dateStr ? `<span><i class="fas fa-calendar"></i> ${dateStr}</span>` : ''}
+                    </div>
+
+                    ${job.description ? `<div class="auto-job-desc">${escapeHtml(job.description)}</div>` : ''}
+
+                    <div class="auto-job-actions">
+                        <a href="${job.url}" target="_blank" rel="noopener noreferrer"
+                            class="btn btn-primary btn-sm" style="text-decoration:none; flex:1; justify-content:center;">
+                            <i class="fas fa-external-link-alt"></i> Voir l'offre
+                        </a>
+                        ${isSaved
+                            ? `<button class="btn btn-secondary btn-sm" onclick="unsaveAutoJob('${job.id}')">
+                                <i class="fas fa-times"></i> Retirer
+                               </button>`
+                            : `<button class="btn btn-secondary btn-sm" onclick="saveAutoJobToOffers('${job.id}')">
+                                <i class="fas fa-bookmark"></i> Sauvegarder
+                               </button>`
+                        }
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function saveAutoJobToOffers(autoId) {
+            const autoJobs = getAutoJobs();
+            const job = autoJobs.find(j => j.id === autoId);
+            if (!job) return;
+
+            // Marquer comme sauvegardé dans auto_jobs
+            job.status = 'saved';
+            setAutoJobs(autoJobs);
+
+            // Ajouter dans la section "Offres d'emploi" principale
+            const jobs = getData(STORAGE_KEYS.jobs);
+            const alreadyExists = jobs.some(j => j.link === job.url);
+            if (!alreadyExists) {
+                jobs.push({
+                    id: generateId(),
+                    title: job.title,
+                    company: job.company || '—',
+                    location: job.location || '',
+                    salary: job.salary || '',
+                    type: 'cdi',
+                    link: job.url,
+                    notes: `Source: Indeed ${job.country === 'de' ? '🇩🇪' : '🇫🇷'} · Scrapé le ${new Date(job.scraped_at).toLocaleDateString('fr-FR')}`,
+                    dateAdded: new Date().toISOString().split('T')[0]
+                });
+                setData(STORAGE_KEYS.jobs, jobs);
+                addActivity('add', 'Offre sauvegardée depuis Recherche Auto', `${job.title} chez ${job.company}`);
+            }
+
+            renderAutoResults();
+            showToast(`"${job.title}" sauvegardé dans Offres d'emploi`, 'success');
+        }
+
+        function unsaveAutoJob(autoId) {
+            const autoJobs = getAutoJobs();
+            const job = autoJobs.find(j => j.id === autoId);
+            if (!job) return;
+            job.status = 'new';
+            setAutoJobs(autoJobs);
+            renderAutoResults();
+            showToast('Offre retirée des sauvegardés', 'success');
+        }
+
+        function clearAutoJobs() {
+            showConfirm('Vider tous les résultats de la recherche auto ?', () => {
+                setAutoJobs([]);
+                renderAutoResults();
+                document.getElementById('auto-stats-bar').style.display = 'none';
+                document.getElementById('auto-filter-bar').style.display = 'none';
+                document.getElementById('auto-search-status').textContent = '';
+                showToast('Résultats effacés', 'success');
+            });
+        }
+
+        // ════════════════════════════════════════════
+        // SUPABASE — Sauvegarde cloud automatique
+        // ════════════════════════════════════════════
+        const SB_CONFIG_KEY = 'cvault_sb_config';
+        let _sbClient = null;
+        let _syncTimeout = null;
+
+        function getSbConfig() {
+            return JSON.parse(localStorage.getItem(SB_CONFIG_KEY) || '{}');
+        }
+
+        function saveSbConfig() {
+            const url = document.getElementById('sb-url').value.trim();
+            const key = document.getElementById('sb-key').value.trim();
+            localStorage.setItem(SB_CONFIG_KEY, JSON.stringify({ url, key }));
+        }
+
+        function initSupabase() {
+            const { url, key } = getSbConfig();
+            if (!url || !key) return false;
+            try {
+                _sbClient = supabase.createClient(url, key);
+                setSyncStatus('connected', 'Cloud connecté');
+                document.getElementById('sync-indicator').style.display = 'flex';
+                return true;
+            } catch(e) {
+                setSyncStatus('error', 'Erreur config');
+                return false;
+            }
+        }
+
+        function setSyncStatus(state, label) {
+            const dot   = document.getElementById('sync-dot');
+            const lbl   = document.getElementById('sync-label');
+            const sbSt  = document.getElementById('sb-status');
+            const colors = { connected: '#00D67A', syncing: '#F59E0B', error: '#EF4444', connected_ok: '#00D67A' };
+            if (dot) dot.style.background = colors[state] || '#94A3B8';
+            if (lbl) lbl.textContent = label;
+            if (sbSt) {
+                sbSt.style.color = colors[state] || '#94A3B8';
+                sbSt.textContent = label;
+            }
+        }
+
+        async function testAndConnectSupabase() {
+            saveSbConfig();
+            setSyncStatus('syncing', 'Connexion...');
+            if (!initSupabase()) {
+                setSyncStatus('error', 'URL ou clé manquante');
+                return;
+            }
+            try {
+                const { error } = await _sbClient.from('digicarrier').select('id').limit(1);
+                if (error) throw error;
+                setSyncStatus('connected', '✓ Connecté');
+                showToast('Supabase connecté !', 'success');
+                // Première sauvegarde
+                await pushToSupabase(true);
+            } catch(e) {
+                setSyncStatus('error', 'Erreur: ' + e.message);
+                showToast('Erreur Supabase: ' + e.message, 'error');
+            }
+        }
+
+        // Collecte toutes les données localStorage en un seul objet
+        function collectAllData() {
+            const payload = {};
+            Object.values(STORAGE_KEYS).forEach(k => {
+                payload[k] = getData(k);
+            });
+            payload['cvault_notes'] = localStorage.getItem('cvault_notes') || '';
+            payload['cvault_auto_jobs'] = localStorage.getItem('cvault_auto_jobs') || '[]';
+            return payload;
+        }
+
+        // Pousse vers Supabase
+        async function pushToSupabase(showMsg) {
+            if (!_sbClient) { if(showMsg) showToast('Configure Supabase d\'abord dans Paramètres', 'error'); return; }
+            setSyncStatus('syncing', 'Sauvegarde...');
+            try {
+                const payload = collectAllData();
+                const { error } = await _sbClient.from('digicarrier').upsert({
+                    id: 'default',
+                    payload,
+                    updated_at: new Date().toISOString()
+                });
+                if (error) throw error;
+                setSyncStatus('connected', '✓ Sauvegardé ' + new Date().toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' }));
+                if (showMsg) showToast('Données sauvegardées dans le cloud ☁️', 'success');
+            } catch(e) {
+                setSyncStatus('error', 'Erreur sync');
+                if (showMsg) showToast('Erreur sauvegarde: ' + e.message, 'error');
+            }
+        }
+
+        // Tire depuis Supabase et écrase localStorage
+        async function pullFromSupabase() {
+            if (!_sbClient) { showToast('Configure Supabase d\'abord dans Paramètres', 'error'); return; }
+            setSyncStatus('syncing', 'Restauration...');
+            try {
+                const { data, error } = await _sbClient.from('digicarrier').select('payload').eq('id','default').single();
+                if (error) throw error;
+                if (!data || !data.payload) { showToast('Aucune donnée dans le cloud', 'error'); return; }
+
+                const payload = data.payload;
+                Object.entries(payload).forEach(([k, v]) => {
+                    if (k === 'cvault_notes') localStorage.setItem(k, v);
+                    else if (k === 'cvault_auto_jobs') localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+                    else setData(k, v);
+                });
+                loadAllData();
+                setSyncStatus('connected', '✓ Restauré');
+                showToast('Données restaurées depuis le cloud ☁️', 'success');
+            } catch(e) {
+                setSyncStatus('error', 'Erreur restauration');
+                showToast('Erreur restauration: ' + e.message, 'error');
+            }
+        }
+
+        // Auto-sync 3s après chaque modification
+        function schedulSync() {
+            if (!_sbClient) return;
+            clearTimeout(_syncTimeout);
+            setSyncStatus('syncing', 'En attente...');
+            _syncTimeout = setTimeout(() => pushToSupabase(false), 3000);
+        }
+
+        // Intercepte setData pour déclencher l'auto-sync
+        const _origSetData = setData;
+        setData = function(key, value) {
+            _origSetData(key, value);
+            schedulSync();
+        };
+
+        // Charge la config et init au démarrage
+        function initSbFromStorage() {
+            const { url, key } = getSbConfig();
+            const urlEl = document.getElementById('sb-url');
+            const keyEl = document.getElementById('sb-key');
+            if (urlEl && url) urlEl.value = url;
+            if (keyEl && key) keyEl.value = key;
+            if (url && key) {
+                initSupabase();
+                // Charger les données cloud au démarrage
+                pullFromSupabase();
+            }
+        }
+
+        // Appel après le chargement de l'app
+        setTimeout(initSbFromStorage, 500);
+
+        // Charger les résultats existants au changement de page
+        const _origShowPage = showPage;
+        showPage = function(page) {
+            _origShowPage(page);
+            if (page === 'auto') renderAutoResults();
         };
     </script>
 </body>

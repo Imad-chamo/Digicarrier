@@ -1,12 +1,15 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DigiCarrier - Gestion de Carrière Professionnelle</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
         :root {
@@ -115,12 +118,12 @@
             display: flex;
             align-items: center;
             gap: 12px;
-            color: #FFFFFF;
+            color: var(--text-secondary);
             text-decoration: none;
             font-size: 14px;
             padding: 10px 18px;
-            background: #000000;
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
             border-radius: 10px;
             transition: all 0.3s ease;
         }
@@ -152,6 +155,7 @@
                 opacity: 0;
                 transform: translateY(30px);
             }
+
             to {
                 opacity: 1;
                 transform: translateY(0);
@@ -228,14 +232,13 @@
 
         /* Login Card */
         .login-card {
-            background: #FFFFFF;
-            border: 1px solid rgba(0, 0, 0, 0.1);
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
             border-radius: 24px;
             padding: 48px;
             position: relative;
             overflow: hidden;
             animation: fadeInUp 0.8s ease 0.2s both;
-            color: #1F2937;
         }
 
         .login-card::before {
@@ -258,11 +261,10 @@
             font-size: 28px;
             font-weight: 600;
             margin-bottom: 8px;
-            color: #111827;
         }
 
         .login-header p {
-            color: #6B7280;
+            color: var(--text-muted);
             font-size: 14px;
         }
 
@@ -281,15 +283,15 @@
         .form-group label {
             font-size: 14px;
             font-weight: 500;
-            color: #374151;
+            color: var(--text-secondary);
         }
 
         .form-input {
-            background: #F9FAFB;
-            border: 1px solid #E5E7EB;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
             border-radius: 12px;
             padding: 14px 18px;
-            color: #111827;
+            color: var(--text-primary);
             font-family: 'DM Sans', sans-serif;
             font-size: 15px;
             transition: all 0.3s ease;
@@ -302,7 +304,7 @@
         }
 
         .form-input::placeholder {
-            color: #9CA3AF;
+            color: var(--text-muted);
         }
 
         .btn-primary {
@@ -312,7 +314,7 @@
             gap: 10px;
             padding: 16px 24px;
             background: linear-gradient(135deg, var(--accent-green), var(--accent-green-dim));
-            color: #000000;
+            color: var(--bg-primary);
             border: none;
             border-radius: 12px;
             font-family: 'DM Sans', sans-serif;
@@ -340,17 +342,17 @@
             content: '';
             flex: 1;
             height: 1px;
-            background: #E5E7EB;
+            background: var(--border);
         }
 
         .divider span {
-            color: #9CA3AF;
+            color: var(--text-muted);
             font-size: 13px;
         }
 
         .guest-link {
             text-align: center;
-            color: #6B7280;
+            color: var(--text-muted);
             font-size: 14px;
         }
 
@@ -370,7 +372,7 @@
             align-items: center;
             margin-top: 24px;
             padding-top: 24px;
-            border-top: 1px solid #E5E7EB;
+            border-top: 1px solid var(--border);
         }
 
         .avatar-group {
@@ -382,7 +384,7 @@
             height: 36px;
             border-radius: 50%;
             background: linear-gradient(135deg, var(--accent-green), var(--accent-purple));
-            border: 2px solid #FFFFFF;
+            border: 2px solid var(--bg-surface);
             margin-left: -10px;
             display: flex;
             align-items: center;
@@ -396,8 +398,13 @@
             margin-left: 0;
         }
 
-        .avatar:nth-child(2) { background: linear-gradient(135deg, #F59E0B, #FBBF24); }
-        .avatar:nth-child(3) { background: linear-gradient(135deg, #3B82F6, #60A5FA); }
+        .avatar:nth-child(2) {
+            background: linear-gradient(135deg, #F59E0B, #FBBF24);
+        }
+
+        .avatar:nth-child(3) {
+            background: linear-gradient(135deg, #3B82F6, #60A5FA);
+        }
 
         .user-info {
             margin-left: 14px;
@@ -405,11 +412,11 @@
 
         .user-info p {
             font-size: 13px;
-            color: #6B7280;
+            color: var(--text-muted);
         }
 
         .user-info strong {
-            color: #111827;
+            color: var(--text-primary);
         }
 
         /* Toast */
@@ -445,12 +452,24 @@
             font-size: 18px;
         }
 
-        .toast.success i { color: var(--accent-green); }
-        .toast.error i { color: var(--danger); }
+        .toast.success i {
+            color: var(--accent-green);
+        }
+
+        .toast.error i {
+            color: var(--danger);
+        }
 
         @keyframes toastSlide {
-            from { opacity: 0; transform: translateX(20px); }
-            to { opacity: 1; transform: translateX(0); }
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
         }
 
         /* Responsive */
@@ -501,6 +520,7 @@
         }
     </style>
 </head>
+
 <body>
     <div class="bg-animation">
     </div>
@@ -510,11 +530,7 @@
             <div class="logo-group">
                 <img src="1.png" alt="DigiCarrier" style="height: 50px; border-radius: 10px;">
             </div>
-            <a href="https://digiprojekt.com" target="_blank" class="digiprojekt-link">
-                <span>Par</span>
-                <img src="2.png" alt="DigiProjekt" style="height: 20px;">
-                <i class="fas fa-external-link-alt"></i>
-            </a>
+
         </header>
 
         <section class="hero">
@@ -525,14 +541,14 @@
                 </div>
                 <h1>Gérez votre <span>carrière professionnelle</span> en toute simplicité</h1>
                 <p class="hero-description">
-                    DigiCarrier est votre assistant personnel pour suivre vos candidatures, 
-                    préparer vos entretiens et atteindre vos objectifs professionnels. 
+                    DigiCarrier est votre assistant personnel pour suivre vos candidatures,
+                    préparer vos entretiens et atteindre vos objectifs professionnels.
                     Tout-en-un, sécurisé et adapté à votre rythme.
                 </p>
 
                 <div class="features-list">
                     <div class="feature-item">
-                        <i class="fas fa-file-lines"></i>
+                        <i class="fas fa-file-user"></i>
                         <span>Gestion de CVs France et Allemagne</span>
                     </div>
                     <div class="feature-item">
@@ -552,7 +568,6 @@
 
             <div class="login-card">
                 <div class="login-header">
-                    <img src="2.png" alt="DigiCarrier" style="height: 40px; margin-bottom: 16px; border-radius: 8px;">
                     <h2>Connexion</h2>
                     <p>Accédez à votre espace personnel</p>
                 </div>
@@ -617,9 +632,9 @@
         initDefaultUser();
 
         // Login form handler
-        document.getElementById('login-form').addEventListener('submit', function(e) {
+        document.getElementById('login-form').addEventListener('submit', function (e) {
             e.preventDefault();
-            
+
             const email = document.getElementById('login-email').value;
             const password = document.getElementById('login-password').value;
 
@@ -676,4 +691,5 @@
         }
     </script>
 </body>
+
 </html>

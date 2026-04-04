@@ -1,0 +1,18 @@
+{
+  "firstName": "Imad",
+  "lastName": "cahmkhi",
+  "email": "[chamkhiimad5@gmail.com]",
+  "phone": "+33753636541",
+  "city": "Kehl",
+  "cvPath": {
+    "fr": "public/cv/cv-imad-fr.pdf",
+    "de": "public/cv/cv-imad-de.pdf"
+  },
+  "linkedinUrl": "https://www.linkedin.com/in/imad-chamkhi-57a4a5246/",
+  "githubUrl": "https://github.com/Imad-chamo",
+  "coverLetter": {
+    "fr": "Madame, Monsieur,\n\nActuellement en recherche active d'un poste de développeur IT en CDI, je me permets de vous adresser ma candidature spontanée.\n\nPassionné par le développement logiciel, je suis à la recherche d'une opportunité dans la région frontalière France-Allemagne (Strasbourg/Kehl/Karlsruhe). Je suis motivé, curieux et prêt à m'investir pleinement dans votre équipe.\n\nVous trouverez mon CV en pièce jointe. Je reste disponible pour un entretien à votre convenance.\n\nCordialement,\nImad",
+    "en": "Dear Hiring Manager,\n\nI am writing to express my interest in joining your team as an IT developer. I am actively looking for a permanent position (CDI) in the Strasbourg/Kehl/Karlsruhe area.\n\nI am a motivated junior developer with a strong passion for software development. I am ready to contribute and grow within your organization.\n\nPlease find my CV attached. I would be happy to discuss my application at your convenience.\n\nBest regards,\nImad",
+    "de": "Sehr geehrte Damen und Herren,\n\nhiermit bewerbe ich mich initiativ als IT-Entwickler in Ihrem Unternehmen. Ich suche aktiv eine Festanstellung (CDI) in der Region Straßburg/Kehl/Karlsruhe.\n\nIch bin ein motivierter Junior-Entwickler mit großer Leidenschaft für die Softwareentwicklung. Ich bin bereit, mich in Ihrem Team einzubringen und weiterzuentwickeln.\n\nMeinen Lebenslauf finden Sie im Anhang. Über eine Einladung zum Vorstellungsgespräch würde ich mich sehr freuen.\n\nMit freundlichen Grüßen,\nImad"
+  }
+}

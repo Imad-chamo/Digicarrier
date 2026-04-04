@@ -1,0 +1,20 @@
+# Next.js
+.next/
+out/
+node_modules/
+
+# Env
+.env.local
+.env*.local
+
+# Data & logs
+data/
+logs/*.log
+logs/emails.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# CV (ne pas versionner)
+public/cv/*.pdf
