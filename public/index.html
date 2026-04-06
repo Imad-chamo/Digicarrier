@@ -1849,98 +1849,179 @@
             font-weight: 500;
         }
 
-        /* Mobile */
+        /* ═══════════════════════════════════════
+           BOTTOM NAV (desktop: caché)
+           ═══════════════════════════════════════ */
+        .bottom-nav { display: none; }
+
+        /* ═══════════════════════════════════════
+           MOBILE
+           ═══════════════════════════════════════ */
         @media (max-width: 768px) {
-            .sidebar {
-                transform: translateX(-100%);
-                z-index: 100;
-            }
 
-            .sidebar.open {
-                transform: translateX(0);
-            }
-
-            .main-content {
-                margin-left: 0;
-                max-width: 100vw;
-                padding: 20px;
-                padding-top: 80px;
-            }
-
+            /* ── Header fixe ── */
             .mobile-header {
-                display: flex;
+                display: flex !important;
                 align-items: center;
                 justify-content: space-between;
                 position: fixed;
-                top: 0;
-                left: 0;
-                right: 0;
-                height: 60px;
-                padding: 0 20px;
-                background: #000000;
-                z-index: 99;
+                top: 0; left: 0; right: 0;
+                height: 58px;
+                padding: 0 16px;
+                background: var(--bg-surface);
+                border-bottom: 1px solid var(--border);
+                z-index: 300;
+                box-shadow: 0 2px 16px rgba(0,0,0,0.35);
             }
-
             .mobile-menu-btn {
-                display: flex;
-                width: 40px;
-                height: 40px;
-                background: transparent;
-                border: 1px solid rgba(255, 255, 255, 0.1);
+                display: flex !important;
+                width: 40px; height: 40px;
+                background: rgba(255,255,255,0.06);
+                border: 1px solid rgba(255,255,255,0.12);
                 border-radius: 10px;
-                color: #FFFFFF;
-                font-size: 18px;
+                color: #fff;
+                font-size: 17px;
                 cursor: pointer;
                 align-items: center;
                 justify-content: center;
             }
 
-            .page-title {
-                font-size: 24px;
+            /* ── Sidebar drawer ── */
+            .sidebar {
+                transform: translateX(-100%);
+                z-index: 400;
+                box-shadow: 6px 0 30px rgba(0,0,0,0.6);
+            }
+            .sidebar.open { transform: translateX(0); }
+
+            /* ── Contenu principal ── */
+            .main-content {
+                margin-left: 0;
+                max-width: 100vw;
+                padding: 14px;
+                padding-top: 68px;
+                padding-bottom: 84px; /* espace pour la bottom nav */
             }
 
-            .stats-grid {
-                grid-template-columns: 1fr;
+            /* ── Bottom nav visible ── */
+            .bottom-nav {
+                display: flex !important;
+                position: fixed;
+                bottom: 0; left: 0; right: 0;
+                height: 68px;
+                background: var(--bg-surface);
+                border-top: 1px solid var(--border);
+                z-index: 300;
+                box-shadow: 0 -4px 20px rgba(0,0,0,0.3);
+                padding-bottom: env(safe-area-inset-bottom);
             }
-
-            .page-header {
+            .bn-item {
+                flex: 1;
+                display: flex;
                 flex-direction: column;
-                gap: 16px;
+                align-items: center;
+                justify-content: center;
+                gap: 4px;
+                background: none;
+                border: none;
+                color: var(--text-muted);
+                font-size: 10px;
+                font-family: 'Outfit', sans-serif;
+                font-weight: 500;
+                cursor: pointer;
+                transition: color 0.2s;
+                padding: 8px 0;
+                position: relative;
             }
+            .bn-item i { font-size: 20px; transition: transform 0.2s; }
+            .bn-item.active { color: var(--accent-green); }
+            .bn-item.active i { transform: translateY(-2px); }
 
-            .table-header {
-                flex-direction: column;
-                align-items: stretch;
+            /* ── Bouton central FAB ── */
+            .bn-center { position: relative; }
+            .bn-fab {
+                width: 52px; height: 52px;
+                background: linear-gradient(135deg, #00D67A, #00b362);
+                border-radius: 16px;
+                display: flex; align-items: center; justify-content: center;
+                color: #000;
+                font-size: 22px;
+                box-shadow: 0 4px 18px rgba(0,214,122,0.45);
+                margin-top: -18px;
             }
-
-            th,
-            td {
-                padding: 12px;
-                font-size: 14px;
+            .bn-center.active .bn-fab {
+                box-shadow: 0 6px 24px rgba(0,214,122,0.6);
+                transform: scale(1.05);
             }
+            .bn-center span { margin-top: 2px; }
 
-            .form-row {
-                grid-template-columns: 1fr;
+            /* ── Page headers ── */
+            .page-title { font-size: 20px; }
+            .page-header { flex-direction: column; gap: 10px; align-items: stretch; }
+            .page-header > div:last-child { display: flex; flex-wrap: wrap; gap: 8px; }
+            .page-header .btn { flex: 1; min-width: 130px; justify-content: center; font-size: 13px; padding: 10px 12px; }
+
+            /* ── Stats ── */
+            .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .stat-card { padding: 14px 16px; }
+            .stat-value { font-size: 26px; }
+            .stat-label { font-size: 11px; }
+
+            /* ── Tables scrollables ── */
+            .table-container { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+            .table-container table { min-width: 540px; }
+            .table-header { flex-direction: column; padding: 14px 16px; gap: 10px; }
+            .table-filters { flex-wrap: wrap; gap: 8px; }
+            th, td { padding: 10px 12px; font-size: 13px; }
+
+            /* ── Cards ── */
+            .cards-grid { grid-template-columns: 1fr; gap: 12px; }
+
+            /* ── Formulaires ── */
+            .form-row { grid-template-columns: 1fr; }
+            .form-input, .form-select { font-size: 16px; } /* évite zoom iOS */
+
+            /* ── Modals — bottom sheet ── */
+            .modal-overlay { align-items: flex-end; padding: 0; }
+            .modal {
+                width: 100%; max-width: 100%; max-height: 90vh;
+                border-radius: 20px 20px 0 0;
+                overflow-y: auto; -webkit-overflow-scrolling: touch;
+                animation: slideUp 0.28s ease;
             }
-
-            .status-breakdown {
-                flex-direction: column;
+            @keyframes slideUp {
+                from { transform: translateY(100%); opacity: 0; }
+                to   { transform: translateY(0);    opacity: 1; }
             }
+            .modal-header { padding: 18px 20px; }
+            .modal-title { font-size: 17px; }
+            .modal-body { padding: 14px 20px; }
+            .modal-footer { padding: 12px 20px; }
 
+            /* ── Recherche auto ── */
+            .auto-search-bar { grid-template-columns: 1fr; gap: 10px; }
+            .auto-results-grid { grid-template-columns: 1fr; }
+            .auto-job-card { padding: 14px; }
+            .auto-filter-bar { flex-wrap: wrap; gap: 8px; }
+
+            /* ── Divers ── */
+            .status-breakdown { flex-direction: column; }
+            .analytics-grid { grid-template-columns: 1fr; }
+
+            /* ── Overlay sidebar ── */
             .sidebar-overlay {
                 display: none;
-                position: fixed;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
-                background: rgba(0, 0, 0, 0.6);
-                z-index: 99;
+                position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+                background: rgba(0,0,0,0.65);
+                z-index: 399;
+                backdrop-filter: blur(2px);
             }
+            .sidebar-overlay.active { display: block; }
+        }
 
-            .sidebar-overlay.active {
-                display: block;
-            }
+        @media (max-width: 420px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .page-header .btn { min-width: 100%; }
         }
 
         /* Scrollbar */
@@ -1969,10 +2050,6 @@
             gap: 12px;
             margin-bottom: 28px;
             align-items: end;
-        }
-
-        @media (max-width: 768px) {
-            .auto-search-bar { grid-template-columns: 1fr 1fr; }
         }
 
         .auto-search-bar .form-group { margin: 0; }
@@ -2132,9 +2209,13 @@
     <div class="app-container">
         <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
 
-        <button class="mobile-menu-btn" onclick="toggleSidebar()">
-            <i class="fas fa-bars"></i>
-        </button>
+        <div class="mobile-header">
+            <button class="mobile-menu-btn" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </button>
+            <img src="1.png" alt="DigiCarrier" style="height:34px; border-radius:9px;">
+            <div style="width:40px;"></div>
+        </div>
 
         <aside class="sidebar" id="sidebar">
             <div class="sidebar-header">
@@ -2869,6 +2950,32 @@
         </main>
     </div>
 
+    <!-- ══════════════════════════════
+         BOTTOM NAV (mobile uniquement)
+         ══════════════════════════════ -->
+    <nav class="bottom-nav" id="bottom-nav">
+        <button class="bn-item active" data-page="dashboard" onclick="showPage('dashboard')">
+            <i class="fas fa-chart-pie"></i>
+            <span>Accueil</span>
+        </button>
+        <button class="bn-item" data-page="jobs" onclick="showPage('jobs')">
+            <i class="fas fa-briefcase"></i>
+            <span>Offres</span>
+        </button>
+        <button class="bn-item bn-center" data-page="auto" onclick="showPage('auto')">
+            <div class="bn-fab"><i class="fas fa-robot"></i></div>
+            <span>Recherche</span>
+        </button>
+        <button class="bn-item" data-page="contacts" onclick="showPage('contacts')">
+            <i class="fas fa-address-book"></i>
+            <span>Contacts</span>
+        </button>
+        <button class="bn-item" onclick="toggleSidebar()">
+            <i class="fas fa-ellipsis"></i>
+            <span>Plus</span>
+        </button>
+    </nav>
+
     <!-- CV Modal -->
     <div class="modal-overlay" id="cv-modal">
         <div class="modal">
@@ -3348,9 +3455,10 @@
         function showPage(pageId) {
             document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
             document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.querySelectorAll('.bn-item[data-page]').forEach(n => n.classList.remove('active'));
 
             document.getElementById(`page-${pageId}`).classList.add('active');
-            document.querySelector(`[data-page="${pageId}"]`)?.classList.add('active');
+            document.querySelectorAll(`[data-page="${pageId}"]`).forEach(el => el.classList.add('active'));
 
             if (window.innerWidth <= 768) {
                 document.getElementById('sidebar').classList.remove('open');
